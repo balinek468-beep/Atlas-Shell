@@ -14,7 +14,7 @@ import {
 } from "electron";
 import path from "node:path";
 import { writeFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { z } from "zod";
 import { autoUpdater } from "electron-updater";
 import type {
@@ -118,12 +118,40 @@ let updateStatus: UpdateRuntimeStatus = {
 let updateTimer: NodeJS.Timeout | null = null;
 let notificationTimer: NodeJS.Timeout | null = null;
 
+const trustedFileRendererUrl = new URL(pathToFileURL(rendererPath).href);
+const trustedDevelopmentOrigin = (() => {
+  if (app.isPackaged || !process.env.ELECTRON_RENDERER_URL) return null;
+  try {
+    const url = new URL(process.env.ELECTRON_RENDERER_URL);
+    const loopbackHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);
+    return url.protocol === "http:" && loopbackHosts.has(url.hostname) ? url.origin : null;
+  } catch {
+    return null;
+  }
+})();
+
+const isTrustedRendererUrl = (candidateUrl: string): boolean => {
+  try {
+    const candidate = new URL(candidateUrl);
+    if (candidate.protocol === "file:") {
+      return candidate.origin === trustedFileRendererUrl.origin &&
+        decodeURIComponent(candidate.pathname).toLocaleLowerCase() === decodeURIComponent(trustedFileRendererUrl.pathname).toLocaleLowerCase();
+    }
+    return trustedDevelopmentOrigin !== null && candidate.origin === trustedDevelopmentOrigin;
+  } catch {
+    return false;
+  }
+};
+
 const assertTrustedIpcSender = (event: IpcMainInvokeEvent): void => {
   const senderWindow = BrowserWindow.fromWebContents(event.sender);
-  const trusted = senderWindow &&
+  const trustedWindow = senderWindow &&
     !senderWindow.isDestroyed() &&
     (senderWindow === mainWindow || senderWindow === fileManagerWindow);
-  if (!trusted || !event.senderFrame?.url.startsWith("file:")) {
+  const trustedFrame = event.senderFrame !== null &&
+    event.senderFrame === event.sender.mainFrame &&
+    isTrustedRendererUrl(event.senderFrame.url);
+  if (!trustedWindow || !trustedFrame) {
     throw new Error("Blocked IPC request from an untrusted renderer.");
   }
 };
