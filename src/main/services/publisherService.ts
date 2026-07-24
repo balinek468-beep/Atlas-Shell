@@ -124,8 +124,8 @@ export class PublisherService extends EventEmitter {
       const release = await releaseResponse.json() as { id: number; html_url: string };
       const dist = path.join(root, "dist");
       const assetPaths = [
-        path.join(dist, `ATLAS Shell-${input.version}-setup.exe`),
-        path.join(dist, `ATLAS Shell-${input.version}-setup.exe.blockmap`),
+        path.join(dist, `ATLAS-Shell-${input.version}-setup.exe`),
+        path.join(dist, `ATLAS-Shell-${input.version}-setup.exe.blockmap`),
         path.join(dist, "latest.yml")
       ];
       for (const assetPath of assetPaths) {
