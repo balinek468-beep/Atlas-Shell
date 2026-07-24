@@ -661,15 +661,17 @@ const expression = action === "diagnostics"
   : action === "capture-folder-v7"
     ? `(async () => {
         await window.atlasShell.setActivePanel(null);
-        document.querySelector('.folder-panel .panel-close-button')?.click();
+        document.querySelector('.folder-window__controls button:last-child')?.click();
         document.querySelector('.desktop-page-tabs button:first-child')?.click();
         await new Promise(resolve => setTimeout(resolve, 300));
         document.querySelector('.desktop-shortcut--folder')?.click();
         await new Promise(resolve => setTimeout(resolve, 260));
         return {
-          open: Boolean(document.querySelector('.folder-panel')),
-          applications: document.querySelectorAll('.folder-panel__grid button').length,
-          dropZone: Boolean(document.querySelector('.folder-panel__drop-zone'))
+          open: Boolean(document.querySelector('.folder-window')),
+          portalAtBody: document.querySelector('.folder-backdrop')?.parentElement === document.body,
+          applications: document.querySelectorAll('.folder-window__grid > button').length,
+          search: Boolean(document.querySelector('.folder-window__toolbar input')),
+          dropZone: Boolean(document.querySelector('.folder-window__drop-zone'))
         };
       })()`
   : action === "capture-windows-v7"
@@ -749,6 +751,22 @@ const expression = action === "diagnostics"
           entries: document.querySelectorAll('.files-entry').length,
           inspector: Boolean(document.querySelector('.files-inspector')),
           selected: Boolean(document.querySelector('.files-entry.is-selected'))
+        };
+      })()`
+  : action === "capture-hud-v7"
+    ? `(async () => {
+        await window.atlasShell.setActivePanel(null);
+        document.querySelector('.desktop-page-tabs button:first-child')?.click();
+        await new Promise(resolve => setTimeout(resolve, 900));
+        const root = document.querySelector('.shell-root');
+        const stack = document.querySelector('.home-stack');
+        return {
+          widgets: stack?.querySelectorAll(':scope > .glass').length ?? 0,
+          liveWindowCards: document.querySelectorAll('.live-windows-widget__grid article').length,
+          geometry: root?.getAttribute('data-geometry'),
+          widgetStyle: root?.getAttribute('data-widget-style'),
+          stackScrollHeight: stack?.scrollHeight ?? 0,
+          stackClientHeight: stack?.clientHeight ?? 0
         };
       })()`
   : action === "taskbar-state"

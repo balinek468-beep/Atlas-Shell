@@ -92,6 +92,9 @@ export function SettingsPanel({ initialSection = "appearance" }: { initialSectio
       return (
         <div className="settings-content">
           <SegmentRow label="Layout Preset" value={settings.desktopLayoutPreset} values={["focused", "standard", "dense"]} onChange={(value) => updateSettings({ desktopLayoutPreset: value as "focused" | "standard" | "dense" })} />
+          <SegmentRow label="Geometry" value={settings.desktopGeometry} values={["soft", "sharp", "technical"]} onChange={(value) => updateSettings({ desktopGeometry: value as "soft" | "sharp" | "technical" })} />
+          <SegmentRow label="Widget Surface" value={settings.widgetStyle} values={["glass", "solid", "outline"]} onChange={(value) => updateSettings({ widgetStyle: value as "glass" | "solid" | "outline" })} />
+          <SegmentRow label="Widget Layout" value={settings.widgetDensity} values={["mosaic", "stack"]} onChange={(value) => updateSettings({ widgetDensity: value as "mosaic" | "stack" })} />
           <SegmentRow label="Icon Alignment" value={settings.desktopAlignment} values={["left", "right"]} onChange={(value) => updateSettings({ desktopAlignment: value as "left" | "right" })} />
           <SegmentRow label="Grid Density" value={settings.gridDensity} values={["comfortable", "standard", "tight"]} onChange={(value) => updateSettings({ gridDensity: value as "comfortable" | "standard" | "tight" })} />
           <SegmentRow label="Grid Guides" value={settings.gridGuideMode} values={["edit", "always", "off"]} onChange={(value) => updateSettings({ gridGuideMode: value as "edit" | "always" | "off" })} />
@@ -99,11 +102,21 @@ export function SettingsPanel({ initialSection = "appearance" }: { initialSectio
           <ToggleRow label="Show Desktop Shortcuts" checked={settings.showDesktopShortcuts} onChange={(checked) => updateSettings({ showDesktopShortcuts: checked })} />
           <ToggleRow label="Show Home Widgets" checked={settings.showWidgets} onChange={(checked) => updateSettings({ showWidgets: checked })} />
           <ToggleRow label="Workspace Overview Widget" checked={settings.desktopWidgets.includes("workspace")} onChange={(checked) => setDesktopWidget("workspace", checked)} />
+          <ToggleRow label="Live Window HUD Widget" checked={settings.desktopWidgets.includes("windows")} onChange={(checked) => setDesktopWidget("windows", checked)} />
           <ToggleRow label="Continue Working Widget" checked={settings.desktopWidgets.includes("recent")} onChange={(checked) => setDesktopWidget("recent", checked)} />
           <ToggleRow label="Local Controls Widget" checked={settings.desktopWidgets.includes("local-controls")} onChange={(checked) => setDesktopWidget("local-controls", checked)} />
           <ToggleRow label="Calendar Widget" checked={settings.desktopWidgets.includes("calendar")} onChange={(checked) => setDesktopWidget("calendar", checked)} />
           <ToggleRow label="Focus Scenes Widget" checked={settings.desktopWidgets.includes("focus")} onChange={(checked) => setDesktopWidget("focus", checked)} />
           <ToggleRow label="Storage Health Widget" checked={settings.desktopWidgets.includes("storage")} onChange={(checked) => setDesktopWidget("storage", checked)} />
+          <ToggleRow label="World Clock Widget" checked={settings.desktopWidgets.includes("clock")} onChange={(checked) => setDesktopWidget("clock", checked)} />
+          <ToggleRow label="Performance Telemetry Widget" checked={settings.desktopWidgets.includes("performance")} onChange={(checked) => setDesktopWidget("performance", checked)} />
+          <ToggleRow label="Battery Widget" checked={settings.desktopWidgets.includes("battery")} onChange={(checked) => setDesktopWidget("battery", checked)} />
+          <ToggleRow label="Network Widget" checked={settings.desktopWidgets.includes("network")} onChange={(checked) => setDesktopWidget("network", checked)} />
+          <ToggleRow label="Audio Widget" checked={settings.desktopWidgets.includes("audio")} onChange={(checked) => setDesktopWidget("audio", checked)} />
+          <ToggleRow label="System Uptime Widget" checked={settings.desktopWidgets.includes("uptime")} onChange={(checked) => setDesktopWidget("uptime", checked)} />
+          <ToggleRow label="Quick Launch Widget" checked={settings.desktopWidgets.includes("quick-launch")} onChange={(checked) => setDesktopWidget("quick-launch", checked)} />
+          <ToggleRow label="Notification Digest Widget" checked={settings.desktopWidgets.includes("notifications")} onChange={(checked) => setDesktopWidget("notifications", checked)} />
+          <ToggleRow label="ATLAS Core Status Widget" checked={settings.desktopWidgets.includes("atlas-status")} onChange={(checked) => setDesktopWidget("atlas-status", checked)} />
         </div>
       );
     }

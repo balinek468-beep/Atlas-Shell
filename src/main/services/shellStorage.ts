@@ -27,7 +27,10 @@ const defaultSettings: ShellSettings = {
   alignToGrid: true,
   showDesktopShortcuts: true,
   showWidgets: true,
-  desktopWidgets: ["workspace", "calendar", "focus", "recent", "local-controls", "storage"],
+  desktopWidgets: ["workspace", "windows", "calendar", "focus", "recent", "local-controls", "storage", "performance"],
+  desktopGeometry: "technical",
+  widgetStyle: "glass",
+  widgetDensity: "mosaic",
   dockAlignment: "center",
   dockSize: "expanded",
   dockStyle: "floating",
@@ -184,12 +187,11 @@ export class ShellStorage {
   }
 
   private hydrate(parsed: ShellState): ShellState {
+    const legacyWidgetProfile = parsed.settings.desktopGeometry === undefined;
     const migratedWidgets = Array.from(new Set([
       ...(parsed.settings.desktopWidgets ?? defaultSettings.desktopWidgets),
-      "calendar",
-      "focus",
-      "storage"
-    ])).slice(0, 6) as ShellSettings["desktopWidgets"];
+      ...(legacyWidgetProfile ? ["windows", "performance"] : [])
+    ])).slice(0, 16) as ShellSettings["desktopWidgets"];
     const shortcuts = parsed.shortcuts.map((shortcut) => shortcut.id === "explorer" && (shortcut.launch.kind === "known" || shortcut.launch.kind === "atlasFiles")
       ? { ...shortcut, launch: { kind: "known" as const, known: "explorer" as const }, statusLabel: "Windows" }
       : shortcut);

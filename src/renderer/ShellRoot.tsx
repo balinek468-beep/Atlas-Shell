@@ -169,6 +169,9 @@ export function ShellRoot() {
       className="shell-root"
       data-cursor={state.settings.cursorStyle}
       data-wallpaper={state.settings.wallpaperStyle}
+      data-geometry={state.settings.desktopGeometry}
+      data-widget-style={state.settings.widgetStyle}
+      data-widget-density={state.settings.widgetDensity}
       onContextMenu={(event) => event.preventDefault()}
     >
       <Wallpaper />

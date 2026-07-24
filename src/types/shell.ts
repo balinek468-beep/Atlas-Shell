@@ -20,7 +20,26 @@ export type WallpaperStyle = "obsidian" | "silk" | "graphite";
 export type CursorStyle = "system" | "refined";
 export type DesktopLayoutPreset = "focused" | "standard" | "dense";
 export type DesktopAlignment = "left" | "right";
-export type DesktopWidgetId = "workspace" | "recent" | "local-controls" | "calendar" | "focus" | "storage";
+export type DesktopWidgetId =
+  | "workspace"
+  | "windows"
+  | "recent"
+  | "local-controls"
+  | "calendar"
+  | "focus"
+  | "storage"
+  | "clock"
+  | "performance"
+  | "battery"
+  | "network"
+  | "audio"
+  | "uptime"
+  | "quick-launch"
+  | "notifications"
+  | "atlas-status";
+export type DesktopGeometry = "soft" | "sharp" | "technical";
+export type WidgetStyle = "glass" | "solid" | "outline";
+export type WidgetDensity = "stack" | "mosaic";
 export type DockAlignment = "left" | "center" | "right";
 export type DockSize = "compact" | "expanded";
 export type AccentTone = "ivory" | "frost" | "sage" | "rose";
@@ -259,6 +278,9 @@ export type ShellSettings = {
   showDesktopShortcuts: boolean;
   showWidgets: boolean;
   desktopWidgets: DesktopWidgetId[];
+  desktopGeometry: DesktopGeometry;
+  widgetStyle: WidgetStyle;
+  widgetDensity: WidgetDensity;
   dockAlignment: DockAlignment;
   dockSize: DockSize;
   dockStyle: DockStyle;

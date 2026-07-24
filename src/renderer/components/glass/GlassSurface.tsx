@@ -1,15 +1,14 @@
-import type { PropsWithChildren } from "react";
+import type { HTMLAttributes, PropsWithChildren } from "react";
 
-type GlassSurfaceProps = PropsWithChildren<{
+type GlassSurfaceProps = PropsWithChildren<Omit<HTMLAttributes<HTMLElement>, "aria-label"> & {
   level?: 1 | 2 | 3;
   className?: string;
-  role?: string;
   ariaLabel?: string;
 }>;
 
-export function GlassSurface({ level = 1, className = "", role, ariaLabel, children }: GlassSurfaceProps) {
+export function GlassSurface({ level = 1, className = "", role, ariaLabel, children, ...attributes }: GlassSurfaceProps) {
   return (
-    <section className={`glass glass--level-${level} ${className}`} role={role} aria-label={ariaLabel}>
+    <section {...attributes} className={`glass glass--level-${level} ${className}`} role={role} aria-label={ariaLabel}>
       {children}
     </section>
   );

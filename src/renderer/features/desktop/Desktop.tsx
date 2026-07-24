@@ -13,11 +13,21 @@ import { StorageCleanupDialog } from "../cleanup/StorageCleanupDialog";
 
 const widgetLabels: Record<DesktopWidgetId, string> = {
   workspace: "Workspace overview",
+  windows: "Live window HUD",
   recent: "Continue working",
   "local-controls": "Local controls",
   calendar: "Calendar",
   focus: "Focus scenes",
-  storage: "Storage health"
+  storage: "Storage health",
+  clock: "World clock",
+  performance: "Performance telemetry",
+  battery: "Battery and power",
+  network: "Network status",
+  audio: "Audio control",
+  uptime: "System uptime",
+  "quick-launch": "Quick launch",
+  notifications: "Notification digest",
+  "atlas-status": "ATLAS Core status"
 };
 
 type ApplicationMenu = { x: number; y: number; application: DiscoveredApplication } | null;
@@ -32,6 +42,14 @@ const formatBytes = (bytes: number | null | undefined) => {
   let unit = 0;
   while (value >= 1024 && unit < units.length - 1) { value /= 1024; unit++; }
   return `${value >= 10 || unit === 0 ? value.toFixed(0) : value.toFixed(1)} ${units[unit]}`;
+};
+
+const formatDuration = (seconds: number | null | undefined) => {
+  const totalMinutes = Math.floor((seconds ?? 0) / 60);
+  const days = Math.floor(totalMinutes / 1440);
+  const hours = Math.floor((totalMinutes % 1440) / 60);
+  const minutes = totalMinutes % 60;
+  return days ? `${days}d ${hours}h` : `${hours}h ${minutes}m`;
 };
 
 export function Desktop() {
@@ -269,6 +287,10 @@ export function Desktop() {
               <button className={widgetMenuOpen ? "is-active" : ""} onClick={() => setWidgetMenuOpen(current => !current)}>Widgets</button>
               {widgetMenuOpen ? (
                 <div className="desktop-widget-menu glass glass--level-3">
+                  <header>
+                    <span><strong>HUD modules</strong><small>{selectedWidgets.length} of {Object.keys(widgetLabels).length} active</small></span>
+                    <div><button onClick={() => void updateSettings({ desktopWidgets: Object.keys(widgetLabels) as DesktopWidgetId[], showWidgets: true })}>All</button><button onClick={() => void updateSettings({ desktopWidgets: [], showWidgets: false })}>Clear</button></div>
+                  </header>
                   {Object.entries(widgetLabels).map(([id, label]) => (
                     <label key={id}>
                       <input type="checkbox" checked={selectedWidgets.includes(id as DesktopWidgetId)} onChange={() => toggleWidget(id as DesktopWidgetId)} />
@@ -342,6 +364,92 @@ export function Desktop() {
                         <div><span><i style={{ width: `${driveUsedPercent}%` }} /></span><p><strong>{formatBytes(controls?.systemDriveAvailableBytes)}</strong><small>Drive free</small></p></div>
                       </div>
                       <div className="pc-overview__status"><span>{controls?.networkName ?? controls?.networkStatus ?? "Network unavailable"}</span><span>{controls?.processCount ?? 0} processes</span><span>{snapshot.windows.length} windows</span></div>
+                    </GlassSurface>
+                  ) : null}
+                  {selectedWidgets.includes("windows") ? (
+                    <GlassSurface level={1} className="widget-surface live-windows-widget widget-span-wide">
+                      <div className="widget-surface__heading">
+                        <span>Live windows</span>
+                        <button onClick={() => void setActivePanel("switcher")}>{snapshot.windows.length} active</button>
+                      </div>
+                      <div className="live-windows-widget__grid">
+                        {snapshot.windows.slice(0, 4).map(item => (
+                          <article key={item.handle} className={item.foreground ? "is-foreground" : ""}>
+                            <button className="live-window__activate" onClick={() => void windowAction(item.handle, "activate")}>
+                              <span className="live-window__preview">
+                                <i /><ApplicationIcon src={item.iconDataUrl} name={item.applicationName} />
+                                <small>{item.minimized ? "MIN" : item.foreground ? "LIVE" : "OPEN"}</small>
+                              </span>
+                              <span><strong>{item.applicationName}</strong><small>{item.title || "Untitled window"}</small></span>
+                            </button>
+                            <span className="live-window__actions">
+                              <button title="Minimize" aria-label={`Minimize ${item.title}`} onClick={() => void windowAction(item.handle, "minimize")}>_</button>
+                              <button title="Close" aria-label={`Close ${item.title}`} onClick={() => void windowAction(item.handle, "close")}>x</button>
+                            </span>
+                          </article>
+                        ))}
+                        {snapshot.windows.length === 0 ? <button className="live-windows-widget__empty" onClick={() => goToPage(1)}><strong>No open windows</strong><span>Launch an app from the library</span></button> : null}
+                      </div>
+                    </GlassSurface>
+                  ) : null}
+                  {selectedWidgets.includes("clock") ? (
+                    <GlassSurface level={1} className="widget-surface micro-widget clock-widget">
+                      <div><p>{today.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}</p><strong>Warsaw</strong><small>{today.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}</small></div>
+                      <span>UTC+2</span>
+                    </GlassSurface>
+                  ) : null}
+                  {selectedWidgets.includes("performance") ? (
+                    <GlassSurface level={1} className="widget-surface telemetry-widget">
+                      <div className="widget-surface__heading"><span>Telemetry</span><small>{controls?.processCount ?? 0} processes</small></div>
+                      <div className="telemetry-widget__bars">
+                        <div><span>CPU</span><i><b style={{ width: `${Math.round(controls?.cpuPercent ?? 0)}%` }} /></i><strong>{Math.round(controls?.cpuPercent ?? 0)}%</strong></div>
+                        <div><span>RAM</span><i><b style={{ width: `${memoryPercent}%` }} /></i><strong>{memoryPercent}%</strong></div>
+                        <div><span>DISK</span><i><b style={{ width: `${driveUsedPercent}%` }} /></i><strong>{driveUsedPercent}%</strong></div>
+                      </div>
+                    </GlassSurface>
+                  ) : null}
+                  {selectedWidgets.includes("battery") ? (
+                    <GlassSurface level={1} className="widget-surface micro-widget battery-widget">
+                      <span className="battery-widget__icon"><i style={{ width: `${controls?.batteryPercent ?? 100}%` }} /></span>
+                      <div><strong>{controls?.batteryPercent === null || controls?.batteryPercent === undefined ? "Desktop" : `${controls.batteryPercent}%`}</strong><small>{controls?.onAcPower ? "External power" : "On battery"}</small></div>
+                    </GlassSurface>
+                  ) : null}
+                  {selectedWidgets.includes("network") ? (
+                    <GlassSurface level={1} className="widget-surface micro-widget network-widget" onClick={() => void setActivePanel("quick")}>
+                      <span className={`network-widget__signal ${controls?.networkStatus === "connected" ? "is-online" : ""}`}><i /><i /><i /></span>
+                      <div><strong>{controls?.networkName ?? "Network"}</strong><small>{controls?.networkStatus ?? "Unavailable"}</small></div>
+                    </GlassSurface>
+                  ) : null}
+                  {selectedWidgets.includes("audio") ? (
+                    <GlassSurface level={1} className="widget-surface audio-widget">
+                      <div className="widget-surface__heading"><span>Audio</span><button onClick={() => void runSystemAction({ type: "setMute", muted: !(controls?.muted ?? false) })}>{controls?.muted ? "Unmute" : "Mute"}</button></div>
+                      <div className="audio-widget__level"><strong>{Math.round((controls?.volume ?? 0) * 100)}</strong><span>%</span><i><b style={{ width: `${(controls?.volume ?? 0) * 100}%` }} /></i></div>
+                    </GlassSurface>
+                  ) : null}
+                  {selectedWidgets.includes("uptime") ? (
+                    <GlassSurface level={1} className="widget-surface micro-widget uptime-widget">
+                      <span className="uptime-widget__pulse" /><div><strong>{formatDuration(controls?.uptimeSeconds)}</strong><small>System uptime</small></div>
+                    </GlassSurface>
+                  ) : null}
+                  {selectedWidgets.includes("quick-launch") ? (
+                    <GlassSurface level={1} className="widget-surface quick-launch-widget">
+                      <div className="widget-surface__heading"><span>Quick launch</span><button onClick={() => goToPage(1)}>Library</button></div>
+                      <div>{state.dock.pinnedShortcutIds.slice(0, 6).map(id => {
+                        const shortcut = state.shortcuts.find(item => item.id === id);
+                        return shortcut ? <button key={id} title={shortcut.name} onClick={() => void launchShortcut(id)}><ApplicationIcon src={shortcut.iconDataUrl} name={shortcut.name} fallback={shortcut.icon} /></button> : null;
+                      })}</div>
+                    </GlassSurface>
+                  ) : null}
+                  {selectedWidgets.includes("notifications") ? (
+                    <GlassSurface level={1} className="widget-surface notification-digest-widget" onClick={() => void setActivePanel("notifications")}>
+                      <span className="notification-mail-glyph" />
+                      <div><strong>{state.notifications.filter(item => !item.read).length} unread</strong><small>{state.notifications[0]?.title ?? "No new messages"}</small></div>
+                      <b>{state.notifications.length}</b>
+                    </GlassSurface>
+                  ) : null}
+                  {selectedWidgets.includes("atlas-status") ? (
+                    <GlassSurface level={1} className="widget-surface atlas-core-widget" onClick={() => void setActivePanel("atlas")}>
+                      <span>A</span><div><strong>ATLAS Core</strong><small>{state.atlas.message}</small></div><i className={state.atlas.state === "connected" ? "is-online" : ""} />
                     </GlassSurface>
                   ) : null}
                   {selectedWidgets.includes("calendar") ? (
