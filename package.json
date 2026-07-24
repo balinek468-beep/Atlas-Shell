@@ -1,0 +1,92 @@
+{
+  "name": "atlas-shell",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Standalone ATLAS Shell desktop layer for Windows.",
+  "main": "out/main/main.js",
+  "type": "module",
+  "author": "OpenAI Codex",
+  "productName": "ATLAS Shell",
+  "scripts": {
+    "native:build": "dotnet build native/AtlasShell.WindowsHost/AtlasShell.WindowsHost.csproj -c Debug",
+    "native:publish": "dotnet publish native/AtlasShell.WindowsHost/AtlasShell.WindowsHost.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o native/publish",
+    "test:native": "npm run native:build && node scripts/native-smoke.mjs",
+    "test:native:integration": "npm run native:build && node scripts/native-smoke.mjs --integration",
+    "test:native:windows": "npm run native:build && node scripts/native-smoke.mjs --windows",
+    "dev": "npm run native:build && electron-vite dev --config electron.vite.config.ts",
+    "dev:desktop": "npm run native:build && set ATLAS_SHELL_DESKTOP=1&& electron-vite dev --config electron.vite.config.ts",
+    "build": "electron-vite build --config electron.vite.config.ts",
+    "build:all": "npm run native:build && npm run build",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "tsc --noEmit -p tsconfig.json",
+    "preview": "electron-vite preview --config electron.vite.config.ts",
+    "pack:portable": "npm run native:publish && npm run build && electron-builder --win portable",
+    "pack:installer": "npm run native:publish && npm run build && electron-builder --win nsis",
+    "pack:release": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-signed-release.ps1",
+    "publisher:enable": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/enable-publisher-mode.ps1"
+  },
+  "dependencies": {
+    "electron-store": "^10.1.0",
+    "electron-updater": "^6.8.9",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "zod": "^4.1.11",
+    "zustand": "^5.0.8"
+  },
+  "devDependencies": {
+    "@types/node": "^24.6.1",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "@vitejs/plugin-react": "^5.0.4",
+    "electron": "^41.7.1",
+    "electron-builder": "^26.0.12",
+    "electron-vite": "^4.0.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.7"
+  },
+  "build": {
+    "appId": "com.atlas.shell",
+    "productName": "ATLAS Shell",
+    "npmRebuild": false,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "out/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "native/publish",
+        "to": "native-host",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "icon": "assets/atlas-shell.ico",
+      "signAndEditExecutable": true,
+      "target": [
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "${productName}-${version}-setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-portable.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "balinek468-beep",
+        "repo": "Atlas-Shell",
+        "releaseType": "release"
+      }
+    ]
+  }
+}

@@ -1,0 +1,135 @@
+<!doctype html>
+<!-- Harness projektowy ATLAS Shell: prawdziwe style + atrapa DOM (te same klasy co komponenty).
+     NIE jest częścią aplikacji — służy do iteracji wizualnej w przeglądarce. -->
+<html lang="pl" data-accent="ivory" data-profile="high-quality" data-dock-style="floating">
+<head>
+<meta charset="utf-8" />
+<title>ATLAS Shell — design preview</title>
+<link rel="stylesheet" href="../src/renderer/styles/tokens.css" />
+<link rel="stylesheet" href="../src/renderer/styles/glass.css" />
+<link rel="stylesheet" href="../src/renderer/styles/motion.css" />
+<link rel="stylesheet" href="../src/renderer/styles/shell.css" />
+<link rel="stylesheet" href="../src/renderer/styles/premium.css" />
+<link rel="stylesheet" href="../src/renderer/styles/accessibility.css" />
+</head>
+<body>
+<div id="root">
+<div class="shell-root" data-cursor="refined">
+  <div class="wallpaper">
+    <div class="wallpaper__base"></div>
+    <div class="wallpaper__horizon"></div>
+    <div class="wallpaper__silk"></div>
+    <div class="wallpaper__grain"></div>
+    <div class="wallpaper__ambient"></div>
+    <div class="wallpaper__vignette"></div>
+    <div class="wallpaper__dim"></div>
+  </div>
+
+  <div class="desktop-shell" style="--tile-width: 118px; --tile-height: 128px; --tile-gap: 10px;">
+    <header class="top-strip">
+      <div class="top-strip__time glass glass--level-1"><strong>21:37</strong><span>niedziela, 27 lipca</span></div>
+      <div class="top-strip__status glass glass--level-1">
+        <div class="status-pill status-pill--primary"><span class="status-dot"></span><div><strong>Shell</strong><span>Local desktop</span></div></div>
+        <div class="status-pill"><span class="status-dot status-dot--offline"></span><div><strong>ATLAS</strong><span>Offline</span></div></div>
+        <div class="status-meter"><span>CPU</span><strong>23%</strong><i><b style="width:23%"></b></i></div>
+        <div class="status-meter"><span>RAM</span><strong>58%</strong><i><b style="width:58%"></b></i></div>
+        <button class="glass-button glass-button--quiet">Quick</button>
+      </div>
+    </header>
+
+    <nav class="desktop-page-navigation">
+      <div class="desktop-page-tabs">
+        <button class="is-active">Home</button>
+        <button>Applications <span>24</span></button>
+      </div>
+      <div class="desktop-home-controls">
+        <div class="desktop-layout-switcher"><button>Cozy</button><button class="is-active">Focused</button><button>Dense</button></div>
+      </div>
+      <div class="desktop-page-controls">
+        <div class="desktop-page-dots"><button class="is-active"></button><button></button></div>
+      </div>
+    </nav>
+
+    <div class="desktop-pages-viewport"><div class="desktop-pages-track"><div class="desktop-page">
+      <main class="desktop-main">
+        <section class="desktop-workspace">
+          <div class="desktop-workspace__heading">
+            <div><h2>Desktop</h2><span>8 skrótów · siatka 8×4</span></div>
+            <div><button>Arrange</button><button>New folder</button></div>
+          </div>
+          <div class="desktop-grid-shell desktop-grid-shell--left"><div class="desktop-grid">
+            <button class="desktop-shortcut"><span class="desktop-shortcut__icon">DS</span><span class="desktop-shortcut__name">Discord</span><span class="desktop-shortcut__status">Ready</span></button>
+            <button class="desktop-shortcut"><span class="desktop-shortcut__icon">OP</span><span class="desktop-shortcut__name">Opera</span><span class="desktop-shortcut__status">Ready</span></button>
+            <button class="desktop-shortcut"><span class="desktop-shortcut__icon">ST</span><span class="desktop-shortcut__name">Steam</span><span class="desktop-shortcut__status">Ready</span></button>
+            <button class="desktop-shortcut desktop-shortcut--folder"><span class="desktop-shortcut__icon"><span class="phone-folder-icon"><span>VS</span><span>FE</span><i></i><i></i></span></span><span class="desktop-shortcut__name">Daily Stack</span><span class="desktop-shortcut__status">3 items</span></button>
+            <button class="desktop-shortcut"><span class="desktop-shortcut__icon">SP</span><span class="desktop-shortcut__name">Spotify</span><span class="desktop-shortcut__status">Locate</span></button>
+            <button class="desktop-shortcut"><span class="desktop-shortcut__icon">VC</span><span class="desktop-shortcut__name">VS Code</span><span class="desktop-shortcut__status">Ready</span></button>
+            <button class="desktop-shortcut"><span class="desktop-shortcut__icon">FE</span><span class="desktop-shortcut__name">Explorer</span><span class="desktop-shortcut__status">Windows</span></button>
+            <button class="desktop-shortcut desktop-shortcut--selected"><span class="desktop-shortcut__icon">AT</span><span class="desktop-shortcut__name">ATLAS</span><span class="desktop-shortcut__status">Optional</span></button>
+          </div></div>
+        </section>
+
+        <aside class="home-stack">
+          <section class="home-hero glass glass--level-1 pc-overview">
+            <div class="workspace-overview__topline"><p class="eyebrow">Workspace</p><span class="atlas-chip">ATLAS OFFLINE</span></div>
+            <h1>Desktop</h1>
+            <p>A quiet place for apps, folders and local controls.</p>
+            <div class="pc-overview__metrics">
+              <div><p><strong>CPU</strong><small>23% · 52°C</small></p><span><i style="width:23%"></i></span></div>
+              <div><p><strong>RAM</strong><small>9.3 / 16 GB</small></p><span><i style="width:58%"></i></span></div>
+              <div><p><strong>GPU</strong><small>31% · RTX 3060 Ti</small></p><span><i style="width:31%"></i></span></div>
+            </div>
+          </section>
+
+          <section class="widget-surface glass glass--level-1">
+            <div class="widget-surface__heading"><span>Continue Working</span><small>Recent launches</small></div>
+            <div class="recent-list">
+              <button><span>VC</span><div><strong>Visual Studio Code</strong></div></button>
+              <button><span>FE</span><div><strong>File Explorer</strong></div></button>
+            </div>
+          </section>
+
+          <section class="widget-surface widget-surface--compact glass glass--level-1 calendar-widget">
+            <div class="calendar-widget__heading"><span><strong>lipiec</strong><small>tydzień 30</small></span><b>27</b></div>
+            <div class="calendar-widget__week">
+              <span><small>pn</small><strong>21</strong></span><span><small>wt</small><strong>22</strong></span>
+              <span><small>śr</small><strong>23</strong></span><span><small>cz</small><strong>24</strong></span>
+              <span><small>pt</small><strong>25</strong></span><span><small>sb</small><strong>26</strong></span>
+              <span class="is-today"><small>nd</small><strong>27</strong></span>
+            </div>
+          </section>
+
+          <section class="widget-surface widget-surface--compact glass glass--level-1">
+            <div class="widget-surface__heading"><span>Storage</span></div>
+            <div class="storage-widget__summary">
+              <div class="storage-widget__ring" style="--drive-used: 62%"><span>62%</span></div>
+              <div><strong>Dysk C:</strong><small>194 GB wolne z 512 GB</small><span><i style="width:62%"></i></span></div>
+            </div>
+          </section>
+        </aside>
+      </main>
+    </div></div></div>
+  </div>
+
+  <footer class="dock dock--center">
+    <div class="dock__surface glass glass--level-2">
+      <div class="dock__navigation">
+        <button class="dock__item dock__item--navigation"><i class="dock__navigation-glyph dock__navigation-glyph--home"></i></button>
+        <button class="dock__item dock__item--navigation"><i class="dock__navigation-glyph dock__navigation-glyph--apps"></i></button>
+        <button class="dock__item dock__item--navigation"><i class="dock__navigation-glyph dock__navigation-glyph--search"></i></button>
+      </div>
+      <div class="dock__divider"></div>
+      <div class="dock__running-apps">
+        <span class="dock-app"><button class="dock__item dock__item--running dock__item--foreground"><span>DS</span><i class="dock__running-indicator"></i></button></span>
+        <span class="dock-app"><button class="dock__item dock__item--running"><span>VC</span><i class="dock__running-indicator" data-count="2"></i></button></span>
+        <span class="dock-app"><button class="dock__item"><span>SP</span></button></span>
+        <span class="dock-app"><button class="dock__item dock__item--launching"><span>ST</span><i class="dock__launch-progress"></i></button></span>
+      </div>
+      <div class="dock__divider"></div>
+      <button class="dock__quick"><i class="dock__control-glyph"></i></button>
+    </div>
+  </footer>
+</div>
+</div>
+</body>
+</html>

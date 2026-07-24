@@ -1,0 +1,15 @@
+node_modules/
+out/
+dist/
+native/publish/
+native/**/bin/
+native/**/obj/
+artifacts/
+screenshots/
+*.log
+*.tmp
+.env
+.env.*
+publisher-token.bin
+publisher-mode.json
+
